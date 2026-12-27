@@ -85,7 +85,7 @@ export function App() {
                 Open Instagram
               </a>
               <span className="text-sm text-[var(--dim)]">
-                Snapshot checked {new Date(data.checkedAt).toLocaleString("en-IN", { day: "numeric", month: "short", hour: "numeric", minute: "2-digit" })}. Live refresh stays in our Muse Space.
+                Snapshot checked {new Date(data.checkedAt).toLocaleString("en-IN", { timeZone: "Asia/Kolkata", day: "numeric", month: "short", hour: "numeric", minute: "2-digit" })}. Live refresh stays in our Muse Space.
               </span>
             </div>
             {notice && <p role="status" className="mt-3 text-base font-medium text-[var(--accent)]">{notice}</p>}
