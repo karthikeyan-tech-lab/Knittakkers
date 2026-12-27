@@ -1,0 +1,8 @@
+{
+  "description": "Knit Takkars daily Instagram textile news dashboard for Karthi, tracking followers, posts, daily draft and content rules.",
+  "entry": "client/dist/index.html",
+  "name": "Knit Takkars",
+  "platformVersion": 33,
+  "runtime": "typescript",
+  "slug": "knit-takkars"
+}

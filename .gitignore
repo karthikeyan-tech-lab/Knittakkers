@@ -1,0 +1,22 @@
+# Dependencies and build output
+node_modules/
+client/dist/
+server/dist/
+.space-build/
+.space-build-cloudflare/
+.space-build-cvm/
+*.tsbuildinfo.*
+
+# Muse Space runtime data — never commit the live database
+app.db
+app.db-shm
+app.db-wal
+blobs/
+.harness/
+audits/
+.xmds-icon
+icon.webp
+
+# Sync records
+*.muse-github-snapshot-sync.json
+*.muse-github-snapshot-sync.json.tmp-*
