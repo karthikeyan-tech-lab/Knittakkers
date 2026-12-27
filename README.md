@@ -31,17 +31,32 @@ Daily draft around 7 pm IST. Karthi approves first, then only we post.
 - `server/src/schema.ts` — database tables (snapshot, posts, ideas)
 - `drizzle/` — database migrations
 - `space.json` — Space name and settings
-- `DATA-PLAN.md` — where the data comes from
+- `client/src/data.ts` — the dashboard snapshot shown on the standalone site
+- `vite.config.ts` / `vercel.json` — standalone build and Vercel deploy settings
+
+## Run / deploy
+
+This repo now builds as a standalone Vite site (no Muse runtime needed):
+
+```bash
+bun install
+bun run dev     # local
+bun run build   # production build into dist/
+```
+
+Vercel: import this repo — `vercel.json` already sets the install/build
+commands and `dist` output. Every push to `main` redeploys.
 
 ## Notes
 
-- This is a Muse Space (TypeScript). It runs inside Muse; the
-  `@hatch/space-sdk` package comes from the Muse runtime, so a plain
-  `bun install` outside Muse will not resolve it.
-- The post images (`client/src/assets/logo.webp`, `kpr.jpg`, `trending.jpg`)
-  live in the Space and are not in this repo yet — the GitHub push tool
-  accepts text files only. The code that uses them is here.
-- Live numbers (followers, posts) come from Instagram through Muse and are
-  stored in the Space database, which is not committed here.
+- The live, refreshable dashboard is our Muse Space: it re-reads
+  Instagram through Muse and stores numbers in its own database (not
+  committed here). This standalone site shows the latest snapshot in
+  `client/src/data.ts` and saves draft ideas in the visitor's browser.
+- `server/` and `drizzle/` are the Space's server actions and migrations,
+  kept here as the record of how the live dashboard works. They are not
+  part of the Vercel build.
+- The post images (`logo.webp`, `kpr.jpg`, `trending.jpg`) live in the
+  Space and are not in this repo yet — the site uses a 🧶 mark instead.
 
 Started 26 Dec 2026. Small loops, big dreams. 🧶

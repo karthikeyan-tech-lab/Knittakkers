@@ -1,10 +1,13 @@
 # Dependencies and build output
 node_modules/
+dist/
 client/dist/
 server/dist/
+.bun-cache/
 .space-build/
 .space-build-cloudflare/
 .space-build-cvm/
+*.tsbuildinfo
 *.tsbuildinfo.*
 
 # Muse Space runtime data — never commit the live database
