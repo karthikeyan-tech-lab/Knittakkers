@@ -2,7 +2,7 @@
 
 Our little textile media company — Karthi with Muse.
 
-This is the code of the **Knit Takkars Space dashboard**: the home for our
+This is the code of the **Knit Takkars promotional website** (live at https://knittakkers-theta.vercel.app/) and the Muse Space dashboard: the home for our
 daily knitted-fabric Instagram series, [@knit_takkars](https://www.instagram.com/knit_takkars/).
 
 ## What the dashboard shows
