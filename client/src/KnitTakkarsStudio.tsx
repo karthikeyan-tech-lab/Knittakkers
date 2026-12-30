@@ -239,7 +239,7 @@ export function KnitTakkarsStudio() {
               {draft.image ? <img src={draft.image} alt="Selected post visual" className="h-full w-full object-cover" /> : <span className="font-bold text-[#079B72]">Your textile image goes here</span>}
             </div>
             <div className="flex min-h-0 flex-col overflow-hidden px-[4.8%] pt-[3%] pb-[3%]">
-              <p className="line-clamp-4 text-[18px] font-bold leading-[1.2] text-[#10233C]">{highlightedParts(draft.body.replace(/\\n/g, " ")).map((part, i) => <span key={i} className={part.highlight ? "text-[#079B72]" : "text-[#10233C]"}>{part.text}</span>)}</p>
+              <p className="whitespace-normal break-words text-[18px] font-bold leading-[1.15] text-[#10233C]">{highlightedParts(draft.body.replace(/\\n/g, " ")).map((part, i) => <span key={i} className={part.highlight ? "text-[#079B72]" : "text-[#10233C]"}>{part.text}</span>)}</p>
               <p className="mt-auto line-clamp-1 text-[10px] font-normal text-[#079B72]">{draft.source}</p>
             </div>
           </div>
