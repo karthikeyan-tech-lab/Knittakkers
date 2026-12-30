@@ -77,8 +77,8 @@ export function KnitTakkarsStudio() {
       ctx.rect(0, 0, 1080, 180);
       ctx.clip();
       ctx.fillStyle = "#10233C";
-      ctx.font = "900 68px Roboto, Arial";
-      wrapText(ctx, draft.headline.replace(/\\n/g, " "), pad, 42, 976, 76, 2);
+      ctx.font = "900 58px Roboto, Arial";
+      wrapText(ctx, draft.headline.replace(/\\n/g, " "), pad, 36, 976, 66, 2);
       ctx.restore();
 
       const imageTop = 180;
