@@ -8,6 +8,53 @@ const DEFAULT = {
 };
 type Draft = typeof DEFAULT & { image: string };
 
+const HIGHLIGHT_WORDS = new Set([
+  "stronger", "strong", "strength", "light", "lighter", "lightweight", "durable", "durability",
+  "innovation", "innovative", "smart", "technology", "performance", "breathable", "comfort",
+  "recycled", "recycling", "sustainable", "sustainability", "eco-friendly", "bio-based",
+  "yarn", "fibre", "fiber", "fabric", "knit", "knitted", "knitting", "warp-knit", "spacer",
+  "sportswear", "outdoor", "stretch", "stretchable", "moisture", "wicking", "cooling",
+  "soft", "softness", " 기능", "denier", "polyester", "cotton", "regenerated", "circular",
+  "future", "advanced", "breakthrough", "patent", "patented", "reusable", "reusable"
+]);
+
+function isHighlightToken(token: string) {
+  const clean = token.toLowerCase().replace(/^[^a-z0-9]+|[^a-z0-9-]+$/g, "");
+  return HIGHLIGHT_WORDS.has(clean) || /^[A-Z]{2,}(?:-[A-Z0-9]+)*$/.test(token.replace(/[^A-Za-z0-9-]/g, ""));
+}
+
+function highlightedParts(text: string) {
+  return text.split(/(\\s+)/).filter(Boolean).map((part) => ({
+    text: part,
+    highlight: !/^\\s+$/.test(part) && isHighlightToken(part),
+  }));
+}
+
+function drawHighlightedText(ctx: CanvasRenderingContext2D, text: string, x: number, y: number, maxWidth: number, lineHeight: number, maxLines = Infinity) {
+  const tokens = text.trim().split(/(\\s+)/).filter(Boolean);
+  let cursorX = x;
+  let lines = 1;
+  for (const token of tokens) {
+    const width = ctx.measureText(token).width;
+    if (!/^\\s+$/.test(token) && cursorX > x && cursorX + width > x + maxWidth) {
+      if (lines >= maxLines) {
+        ctx.fillStyle = "#10233C";
+        ctx.fillText("…", Math.max(x, cursorX - ctx.measureText("…").width), y);
+        return y + lineHeight;
+      }
+      cursorX = x;
+      y += lineHeight;
+      lines++;
+    }
+    if (!/^\\s+$/.test(token)) {
+      ctx.fillStyle = isHighlightToken(token) ? "#079B72" : "#10233C";
+      ctx.fillText(token, cursorX, y);
+    }
+    cursorX += width;
+  }
+  return y + lineHeight;
+}
+
 function wrapText(ctx: CanvasRenderingContext2D, text: string, x: number, y: number, maxWidth: number, lineHeight: number, maxLines = Infinity) {
   const words = text.trim().split(/\s+/).filter(Boolean);
   let line = "";
@@ -76,9 +123,8 @@ export function KnitTakkarsStudio() {
       ctx.beginPath();
       ctx.rect(0, 0, 1080, 180);
       ctx.clip();
-      ctx.fillStyle = "#079B72";
       ctx.font = "700 45px Roboto, Arial";
-      wrapText(ctx, draft.headline.replace(/\\n/g, " "), pad, 36, 976, 54, 2);
+      drawHighlightedText(ctx, draft.headline.replace(/\\n/g, " "), pad, 36, 976, 54, 2);
       ctx.restore();
 
       const imageTop = 180;
@@ -110,9 +156,8 @@ export function KnitTakkarsStudio() {
       ctx.beginPath();
       ctx.rect(0, 930, 1080, 420);
       ctx.clip();
-      ctx.fillStyle = "#10233C";
       ctx.font = "700 45px Roboto, Arial";
-      wrapText(ctx, draft.body.replace(/\\n/g, " "), pad, 970, 976, 54, 4);
+      drawHighlightedText(ctx, draft.body.replace(/\\n/g, " "), pad, 970, 976, 54, 4);
       ctx.fillStyle = "#079B72";
       ctx.font = "400 23px Roboto, Arial";
       ctx.textBaseline = "bottom";
@@ -188,13 +233,13 @@ export function KnitTakkarsStudio() {
           <p className="mb-2 text-sm font-black text-[var(--dim)]">LIVE POST PREVIEW</p>
           <div className="mx-auto grid aspect-[4/5] w-full max-w-[440px] grid-rows-[180fr_750fr_420fr] overflow-hidden rounded-xl border border-[var(--border)] bg-[#E8FFEF] text-[#10233C] shadow-sm">
             <div className="flex items-center overflow-hidden px-[4.8%]">
-              <h3 className="line-clamp-2 text-[18px] font-bold leading-tight text-[#079B72]">{draft.headline || "Your headline"}</h3>
+              <h3 className="line-clamp-2 text-[18px] font-bold leading-tight text-[#10233C]">{highlightedParts(draft.headline || "Your headline").map((part, i) => <span key={i} className={part.highlight ? "text-[#079B72]" : "text-[#10233C]"}>{part.text}</span>)}</h3>
             </div>
             <div className="flex items-center justify-center overflow-hidden bg-[#CDEEDB]">
               {draft.image ? <img src={draft.image} alt="Selected post visual" className="h-full w-full object-cover" /> : <span className="font-bold text-[#079B72]">Your textile image goes here</span>}
             </div>
             <div className="flex min-h-0 flex-col overflow-hidden px-[4.8%] pt-[3%] pb-[3%]">
-              <p className="line-clamp-4 text-[18px] font-bold leading-[1.2] text-[#10233C]">{draft.body.replace(/\\n/g, " ")}</p>
+              <p className="line-clamp-4 text-[18px] font-bold leading-[1.2] text-[#10233C]">{highlightedParts(draft.body.replace(/\\n/g, " ")).map((part, i) => <span key={i} className={part.highlight ? "text-[#079B72]" : "text-[#10233C]"}>{part.text}</span>)}</p>
               <p className="mt-auto line-clamp-1 text-[10px] font-normal text-[#079B72]">{draft.source}</p>
             </div>
           </div>
