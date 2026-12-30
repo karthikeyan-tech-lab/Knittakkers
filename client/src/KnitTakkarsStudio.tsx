@@ -117,14 +117,17 @@ export function KnitTakkarsStudio() {
       ctx.fillStyle = "#E8FFEF";
       ctx.fillRect(0, 0, 1080, 1350);
       const pad = 52;
-      ctx.textBaseline = "top";
+      ctx.textBaseline = "middle";
       // Fixed Instagram layout: title 180 px, image 750 px, story/source 420 px.
       ctx.save();
       ctx.beginPath();
       ctx.rect(0, 0, 1080, 180);
       ctx.clip();
       ctx.font = "700 45px Roboto, Arial";
-      drawHighlightedText(ctx, draft.headline.replace(/\\n/g, " "), pad, 36, 976, 54, 2);
+      const headlineLines = draft.headline.trim().split(/\\s+/).length > 5 ? 2 : 1;
+      const headlineLineHeight = 54;
+      const headlineStartY = 90 - ((headlineLines - 1) * headlineLineHeight) / 2;
+      drawHighlightedText(ctx, draft.headline.replace(/\\n/g, " "), pad, headlineStartY, 976, headlineLineHeight, 2);
       ctx.restore();
 
       const imageTop = 180;
@@ -232,8 +235,8 @@ export function KnitTakkarsStudio() {
         <div>
           <p className="mb-2 text-sm font-black text-[var(--dim)]">LIVE POST PREVIEW</p>
           <div className="mx-auto grid aspect-[4/5] w-full max-w-[440px] grid-rows-[180fr_750fr_420fr] overflow-hidden rounded-xl border border-[var(--border)] bg-[#E8FFEF] text-[#10233C] shadow-sm">
-            <div className="flex items-center overflow-hidden px-[4.8%]">
-              <h3 className="line-clamp-2 text-[18px] font-bold leading-tight text-[#10233C]">{highlightedParts(draft.headline || "Your headline").map((part, i) => <span key={i} className={part.highlight ? "text-[#079B72]" : "text-[#10233C]"}>{part.text}</span>)}</h3>
+            <div className="flex items-center justify-center overflow-hidden px-[4.8%] text-center">
+              <h3 className="line-clamp-2 w-full text-center text-[18px] font-bold leading-tight text-[#10233C]">{highlightedParts(draft.headline || "Your headline").map((part, i) => <span key={i} className={part.highlight ? "text-[#079B72]" : "text-[#10233C]"}>{part.text}</span>)}</h3>
             </div>
             <div className="flex items-center justify-center overflow-hidden rounded-[14px] bg-[#CDEEDB]">
               {draft.image ? <img src={draft.image} alt="Selected post visual" className="h-full w-full object-cover" /> : <span className="font-bold text-[#079B72]">Your textile image goes here</span>}
