@@ -172,7 +172,7 @@ export function KnitTakkarsStudio() {
             <div className="mt-3 flex aspect-[1.95/1] items-center justify-center overflow-hidden rounded-xl bg-[#CDEEDB]">
               {draft.image ? <img src={draft.image} alt="Selected post visual" className="h-full w-full object-cover" /> : <span className="font-bold text-[#079B72]">Your textile image goes here</span>}
             </div>
-            <p className="mt-3 whitespace-pre-wrap text-sm font-medium leading-relaxed sm:text-base">{draft.body}</p>
+            <p className="mt-3 text-sm font-medium leading-relaxed sm:text-base">{draft.body}</p>
             <p className="mt-3 text-xs font-medium text-[#7B8581]">{draft.source}</p>
           </div>
           <p className="mt-3 text-center text-xs text-[var(--dim)]">Preview is scaled down. Export creates the full-size 4:5 image.</p>
