@@ -14,8 +14,8 @@ const HIGHLIGHT_WORDS = new Set([
   "recycled", "recycling", "sustainable", "sustainability", "eco-friendly", "bio-based",
   "yarn", "fibre", "fiber", "fabric", "knit", "knitted", "knitting", "warp-knit", "spacer",
   "sportswear", "outdoor", "stretch", "stretchable", "moisture", "wicking", "cooling",
-  "soft", "softness", " 기능", "denier", "polyester", "cotton", "regenerated", "circular",
-  "future", "advanced", "breakthrough", "patent", "patented", "reusable", "reusable"
+  "soft", "softness", "denier", "polyester", "cotton", "regenerated", "circular",
+  "future", "advanced", "breakthrough", "patent", "patented", "reusable"
 ]);
 
 function isHighlightToken(token: string) {
@@ -24,19 +24,19 @@ function isHighlightToken(token: string) {
 }
 
 function highlightedParts(text: string) {
-  return text.split(/(\\s+)/).filter(Boolean).map((part) => ({
+  return text.split(/(\s+)/).filter(Boolean).map((part) => ({
     text: part,
-    highlight: !/^\\s+$/.test(part) && isHighlightToken(part),
+    highlight: !/^\s+$/.test(part) && isHighlightToken(part),
   }));
 }
 
 function drawHighlightedText(ctx: CanvasRenderingContext2D, text: string, x: number, y: number, maxWidth: number, lineHeight: number, maxLines = Infinity) {
-  const tokens = text.trim().split(/(\\s+)/).filter(Boolean);
+  const tokens = text.trim().split(/(\s+)/).filter(Boolean);
   let cursorX = x;
   let lines = 1;
   for (const token of tokens) {
     const width = ctx.measureText(token).width;
-    if (!/^\\s+$/.test(token) && cursorX > x && cursorX + width > x + maxWidth) {
+    if (!/^\s+$/.test(token) && cursorX > x && cursorX + width > x + maxWidth) {
       if (lines >= maxLines) {
         ctx.fillStyle = "#10233C";
         ctx.fillText("…", Math.max(x, cursorX - ctx.measureText("…").width), y);
@@ -46,7 +46,7 @@ function drawHighlightedText(ctx: CanvasRenderingContext2D, text: string, x: num
       y += lineHeight;
       lines++;
     }
-    if (!/^\\s+$/.test(token)) {
+    if (!/^\s+$/.test(token)) {
       ctx.fillStyle = isHighlightToken(token) ? "#079B72" : "#10233C";
       ctx.fillText(token, cursorX, y);
     }
