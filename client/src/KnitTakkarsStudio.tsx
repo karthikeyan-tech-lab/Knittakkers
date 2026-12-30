@@ -140,13 +140,13 @@ export function KnitTakkarsStudio() {
         const sx = (img.width - sw) / 2, sy = (img.height - sh) / 2;
         ctx.save();
         ctx.beginPath();
-        ctx.rect(imageX, imageTop, imageWidth, imageHeight);
+        ctx.roundRect(imageX, imageTop, imageWidth, imageHeight, 28);
         ctx.clip();
         ctx.drawImage(img, sx, sy, sw, sh, imageX, imageTop, imageWidth, imageHeight);
         ctx.restore();
       } else {
         ctx.fillStyle = "#CDEEDB";
-        ctx.beginPath(); ctx.rect(imageX, imageTop, imageWidth, imageHeight); ctx.fill();
+        ctx.beginPath(); ctx.roundRect(imageX, imageTop, imageWidth, imageHeight, 28); ctx.fill();
         ctx.fillStyle = "#079B72"; ctx.font = "700 42px Roboto, Arial"; ctx.textAlign = "center";
         ctx.fillText("Add your textile photo", 540, imageTop + 350);
         ctx.textAlign = "left";
@@ -235,7 +235,7 @@ export function KnitTakkarsStudio() {
             <div className="flex items-center overflow-hidden px-[4.8%]">
               <h3 className="line-clamp-2 text-[18px] font-bold leading-tight text-[#10233C]">{highlightedParts(draft.headline || "Your headline").map((part, i) => <span key={i} className={part.highlight ? "text-[#079B72]" : "text-[#10233C]"}>{part.text}</span>)}</h3>
             </div>
-            <div className="flex items-center justify-center overflow-hidden bg-[#CDEEDB]">
+            <div className="flex items-center justify-center overflow-hidden rounded-[14px] bg-[#CDEEDB]">
               {draft.image ? <img src={draft.image} alt="Selected post visual" className="h-full w-full object-cover" /> : <span className="font-bold text-[#079B72]">Your textile image goes here</span>}
             </div>
             <div className="flex min-h-0 flex-col overflow-hidden px-[4.8%] pt-[3%] pb-[3%]">
