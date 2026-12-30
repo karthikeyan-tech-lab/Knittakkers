@@ -1,0 +1,183 @@
+import { useEffect, useRef, useState, type ChangeEvent } from "react";
+
+const DRAFT_KEY = "knit-takkars-studio-draft-v1";
+const DEFAULT = {
+  headline: "Your knit story starts here!",
+  body: "Write a sweet, meaningful story from the world of knitting. Keep it clear, useful and easy to read.",
+  source: "Source: Add your source",
+};
+type Draft = typeof DEFAULT & { image: string };
+
+function wrapText(ctx: CanvasRenderingContext2D, text: string, x: number, y: number, maxWidth: number, lineHeight: number) {
+  const words = text.split(/\s+/);
+  let line = "";
+  for (const word of words) {
+    const test = line ? line + " " + word : word;
+    if (ctx.measureText(test).width > maxWidth && line) {
+      ctx.fillText(line, x, y);
+      line = word;
+      y += lineHeight;
+    } else line = test;
+  }
+  if (line) ctx.fillText(line, x, y);
+  return y;
+}
+
+export function KnitTakkarsStudio() {
+  const [draft, setDraft] = useState<Draft>(() => {
+    try {
+      const saved = localStorage.getItem(DRAFT_KEY);
+      return saved ? { ...DEFAULT, ...JSON.parse(saved) } : { ...DEFAULT, image: "" };
+    } catch { return { ...DEFAULT, image: "" }; }
+  });
+  const [notice, setNotice] = useState("");
+  const [busy, setBusy] = useState(false);
+  const fileRef = useRef<HTMLInputElement>(null);
+  const update = (key: keyof Draft, value: string) => setDraft((d) => ({ ...d, [key]: value }));
+
+  useEffect(() => {
+    try { localStorage.setItem(DRAFT_KEY, JSON.stringify(draft)); } catch { /* storage may be full */ }
+  }, [draft]);
+
+  function uploadImage(e: ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    if (!file.type.startsWith("image/")) { setNotice("Please choose an image file."); return; }
+    if (file.size > 8 * 1024 * 1024) { setNotice("Choose an image smaller than 8 MB."); return; }
+    const reader = new FileReader();
+    reader.onload = () => { update("image", String(reader.result)); setNotice("Image added to your post."); };
+    reader.readAsDataURL(file);
+  }
+
+  async function exportPng() {
+    setBusy(true);
+    setNotice("");
+    try {
+      await document.fonts.ready;
+      const canvas = document.createElement("canvas");
+      canvas.width = 1080;
+      canvas.height = 1350;
+      const ctx = canvas.getContext("2d");
+      if (!ctx) throw new Error("Canvas is not available in this browser.");
+      ctx.fillStyle = "#E8FFEF";
+      ctx.fillRect(0, 0, 1080, 1350);
+      const pad = 52;
+      ctx.textBaseline = "top";
+      ctx.font = "900 68px Roboto, Arial";
+      const titleLines = draft.headline.trim().split("\n");
+      let y = 52;
+      for (const line of titleLines) {
+        ctx.fillStyle = "#10233C";
+        y = wrapText(ctx, line, pad, y, 976, 78) + 5;
+      }
+      y += 20;
+      const imageTop = y;
+      const imageHeight = 500;
+      if (draft.image) {
+        const img = new Image();
+        img.src = draft.image;
+        await new Promise<void>((resolve, reject) => { img.onload = () => resolve(); img.onerror = () => reject(new Error("Could not load the selected image.")); });
+        const scale = Math.max(976 / img.width, imageHeight / img.height);
+        const sw = 976 / scale, sh = imageHeight / scale;
+        const sx = (img.width - sw) / 2, sy = (img.height - sh) / 2;
+        ctx.save();
+        ctx.beginPath();
+        ctx.roundRect(pad, imageTop, 976, imageHeight, 24);
+        ctx.clip();
+        ctx.drawImage(img, sx, sy, sw, sh, pad, imageTop, 976, imageHeight);
+        ctx.restore();
+      } else {
+        ctx.fillStyle = "#CDEEDB";
+        ctx.beginPath(); ctx.roundRect(pad, imageTop, 976, imageHeight, 24); ctx.fill();
+        ctx.fillStyle = "#079B72"; ctx.font = "700 42px Roboto, Arial"; ctx.textAlign = "center";
+        ctx.fillText("Add your textile photo", 540, imageTop + 220);
+        ctx.textAlign = "left";
+      }
+      y = imageTop + imageHeight + 34;
+      ctx.fillStyle = "#10233C";
+      ctx.font = "500 35px Roboto, Arial";
+      y = wrapText(ctx, draft.body, pad, y, 976, 45);
+      ctx.fillStyle = "#079B72";
+      ctx.font = "700 23px Roboto, Arial";
+      wrapText(ctx, draft.source, pad, Math.min(y + 34, 1290), 976, 30);
+      const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, "image/png"));
+      if (!blob) throw new Error("PNG export failed.");
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url; a.download = "knit-takkars-post.png"; a.click();
+      URL.revokeObjectURL(url);
+      setNotice("PNG exported at 1080 × 1350. Ready for Instagram!");
+    } catch (err) {
+      setNotice(err instanceof Error ? err.message : "Export failed. Please try again.");
+    } finally { setBusy(false); }
+  }
+
+  function clearDraft() {
+    setDraft({ ...DEFAULT, image: "" });
+    setNotice("Draft reset.");
+  }
+
+  return (
+    <section id="studio" className="mt-16 scroll-mt-24 rounded-[2rem] border border-[var(--border)] bg-[var(--surface)] p-4 shadow-sm sm:p-7">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <p className="text-sm font-black uppercase tracking-widest text-[var(--accent)]">Create · Edit · Export</p>
+          <h2 className="mt-1 text-3xl font-black">Knit Takkars Studio 🧶</h2>
+          <p className="mt-1 text-base text-[var(--dim)]">Our own Instagram post editor. Your draft stays in this browser.</p>
+        </div>
+        <span className="rounded-full bg-[var(--bg)] px-4 py-2 text-sm font-black">1080 × 1350</span>
+      </div>
+
+      <div className="mt-6 grid gap-6 lg:grid-cols-[0.9fr_1.1fr]">
+        <div className="space-y-4">
+          <div>
+            <label htmlFor="studio-headline" className="text-sm font-black">Headline</label>
+            <textarea id="studio-headline" rows={3} maxLength={120} value={draft.headline}
+              onChange={(e) => update("headline", e.target.value)}
+              className="mt-2 w-full rounded-2xl border border-[var(--border)] bg-[var(--bg)] p-3 text-base font-bold" />
+          </div>
+          <div>
+            <label htmlFor="studio-image" className="text-sm font-black">Main image</label>
+            <input ref={fileRef} id="studio-image" type="file" accept="image/*" onChange={uploadImage}
+              className="mt-2 block w-full text-sm file:mr-3 file:rounded-full file:border-0 file:bg-[var(--accent)] file:px-4 file:py-3 file:font-bold file:text-white" />
+            <p className="mt-1 text-xs text-[var(--dim)]">JPG, PNG or WebP · Maximum 8 MB</p>
+          </div>
+          <div>
+            <label htmlFor="studio-body" className="text-sm font-black">Story content</label>
+            <textarea id="studio-body" rows={6} maxLength={900} value={draft.body}
+              onChange={(e) => update("body", e.target.value)}
+              className="mt-2 w-full rounded-2xl border border-[var(--border)] bg-[var(--bg)] p-3 text-base leading-relaxed" />
+          </div>
+          <div>
+            <label htmlFor="studio-source" className="text-sm font-black">Source credit</label>
+            <input id="studio-source" maxLength={120} value={draft.source}
+              onChange={(e) => update("source", e.target.value)}
+              className="mt-2 w-full rounded-2xl border border-[var(--border)] bg-[var(--bg)] p-3 text-base" />
+          </div>
+          <div className="flex flex-wrap gap-2">
+            <button type="button" disabled={busy} onClick={exportPng}
+              className="min-h-12 flex-1 rounded-full bg-[var(--accent)] px-5 font-black text-[var(--on-accent)] disabled:opacity-50">
+              {busy ? "Exporting…" : "↓ Export PNG"}
+            </button>
+            <button type="button" onClick={clearDraft}
+              className="min-h-12 rounded-full bg-[var(--bg)] px-5 font-bold">Reset</button>
+          </div>
+          {notice && <p role="status" className="text-sm font-bold text-[var(--accent)]">{notice}</p>}
+        </div>
+
+        <div>
+          <p className="mb-2 text-sm font-black text-[var(--dim)]">LIVE POST PREVIEW</p>
+          <div className="mx-auto max-w-[440px] overflow-hidden rounded-xl border border-[var(--border)] bg-[#E8FFEF] p-3 text-[#10233C] shadow-sm sm:p-4">
+            <h3 className="whitespace-pre-wrap text-2xl font-black leading-tight sm:text-3xl">{draft.headline || "Your headline"}</h3>
+            <div className="mt-3 flex aspect-[1.95/1] items-center justify-center overflow-hidden rounded-xl bg-[#CDEEDB]">
+              {draft.image ? <img src={draft.image} alt="Selected post visual" className="h-full w-full object-cover" /> : <span className="font-bold text-[#079B72]">Your textile image goes here</span>}
+            </div>
+            <p className="mt-3 whitespace-pre-wrap text-sm font-medium leading-relaxed sm:text-base">{draft.body}</p>
+            <p className="mt-3 text-xs font-medium text-[#7B8581]">{draft.source}</p>
+          </div>
+          <p className="mt-3 text-center text-xs text-[var(--dim)]">Preview is scaled down. Export creates the full-size 4:5 image.</p>
+        </div>
+      </div>
+    </section>
+  );
+}
