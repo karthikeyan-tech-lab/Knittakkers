@@ -80,6 +80,7 @@ export function App() {
             <a href="#studio" className="hover:text-[var(--accent)]">Studio</a>
             <a href="#why" className="hover:text-[var(--accent)]">Why follow</a>
             <a href="#latest" className="hover:text-[var(--accent)]">Latest</a>
+            <a href="/sources.html" className="hover:text-[var(--accent)]">Full details</a>
             <a href="#journey" className="hover:text-[var(--accent)]">Our journey</a>
             <a href="#collaborate" className="hover:text-[var(--accent)]">Collaborate</a>
           </nav>
@@ -174,6 +175,29 @@ export function App() {
               ⭐ Most loved so far: <span className="font-black text-[var(--accent)]">{best.headline}</span> — {best.likes} likes.
             </p>
           )}
+        </section>
+
+        {/* Full details / source links */}
+        <section id="sources" className="mt-16 scroll-mt-24">
+          <h2 className="text-3xl font-black">Full details 🧶</h2>
+          <p className="mt-1 text-lg text-[var(--dim)]">Read the full source for our posts. Simple, direct, no searching.</p>
+          <div className="mt-6 grid gap-4 sm:grid-cols-2">
+            <div className="rounded-3xl bg-[var(--surface)] p-6 shadow-sm">
+              <h3 className="text-xl font-black">Aqua Splash: 2027 colour!</h3>
+              <p className="mt-2 text-base leading-relaxed">Pantone chose Aqua Splash (14-4812) for 2027.</p>
+              <a href="https://www.pantone.com/hk/en-hk/articles/press-releases/pantone-announces-color-of-the-year-2027-aqua-splash" target="_blank" rel="noreferrer" className="mt-4 inline-block rounded-full bg-[var(--accent)] px-5 py-3 text-base font-black text-[var(--on-accent)]">Read Pantone source →</a>
+              <p className="mt-3 text-sm text-[var(--dim)]">Source: Pantone, 1 Dec 2026</p>
+            </div>
+            <div className="rounded-3xl bg-[var(--surface)] p-6 shadow-sm">
+              <h3 className="text-xl font-black">Knitting just got smarter!</h3>
+              <p className="mt-2 text-base leading-relaxed">Tiny RFID chips inside yarn. Smart fabric senses movement, works after 20 washes.</p>
+              <a href="https://www.lboro.ac.uk/news-events/news/2026/december/knitted-smart-fabrics/" target="_blank" rel="noreferrer" className="mt-4 inline-block rounded-full bg-[var(--accent)] px-5 py-3 text-base font-black text-[var(--on-accent)]">Read research details →</a>
+              <p className="mt-3 text-sm text-[var(--dim)]">Source: Loughborough University, Dec 2026 · Paper in npj Flexible Electronics</p>
+            </div>
+          </div>
+          <p className="mt-4 text-center text-lg font-bold">
+            <a href="/sources.html" className="text-[var(--accent)] underline">Open the Full details page →</a>
+          </p>
         </section>
 
         {/* Journey to 100 */}
