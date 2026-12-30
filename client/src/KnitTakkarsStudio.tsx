@@ -83,22 +83,24 @@ export function KnitTakkarsStudio() {
 
       const imageTop = 180;
       const imageHeight = 750;
+      const imageX = 0;
+      const imageWidth = 1080;
       if (draft.image) {
         const img = new Image();
         img.src = draft.image;
         await new Promise<void>((resolve, reject) => { img.onload = () => resolve(); img.onerror = () => reject(new Error("Could not load the selected image.")); });
-        const scale = Math.max(976 / img.width, imageHeight / img.height);
-        const sw = 976 / scale, sh = imageHeight / scale;
+        const scale = Math.max(imageWidth / img.width, imageHeight / img.height);
+        const sw = imageWidth / scale, sh = imageHeight / scale;
         const sx = (img.width - sw) / 2, sy = (img.height - sh) / 2;
         ctx.save();
         ctx.beginPath();
-        ctx.roundRect(pad, imageTop, 976, imageHeight, 24);
+        ctx.rect(imageX, imageTop, imageWidth, imageHeight);
         ctx.clip();
-        ctx.drawImage(img, sx, sy, sw, sh, pad, imageTop, 976, imageHeight);
+        ctx.drawImage(img, sx, sy, sw, sh, imageX, imageTop, imageWidth, imageHeight);
         ctx.restore();
       } else {
         ctx.fillStyle = "#CDEEDB";
-        ctx.beginPath(); ctx.roundRect(pad, imageTop, 976, imageHeight, 24); ctx.fill();
+        ctx.beginPath(); ctx.rect(imageX, imageTop, imageWidth, imageHeight); ctx.fill();
         ctx.fillStyle = "#079B72"; ctx.font = "700 42px Roboto, Arial"; ctx.textAlign = "center";
         ctx.fillText("Add your textile photo", 540, imageTop + 350);
         ctx.textAlign = "left";
@@ -110,10 +112,12 @@ export function KnitTakkarsStudio() {
       ctx.clip();
       ctx.fillStyle = "#10233C";
       ctx.font = "700 45px Roboto, Arial";
-      const bodyEnd = wrapText(ctx, draft.body.replace(/\\n/g, " "), pad, 970, 976, 54, 4);
+      wrapText(ctx, draft.body.replace(/\\n/g, " "), pad, 970, 976, 54, 4);
       ctx.fillStyle = "#079B72";
       ctx.font = "400 23px Roboto, Arial";
-      wrapText(ctx, draft.source, pad, Math.min(bodyEnd + 24, 1285), 976, 30, 2);
+      ctx.textBaseline = "bottom";
+      wrapText(ctx, draft.source, pad, 1320, 976, 30, 1);
+      ctx.textBaseline = "top";
       ctx.restore();
       const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, "image/png"));
       if (!blob) throw new Error("PNG export failed.");
@@ -182,16 +186,16 @@ export function KnitTakkarsStudio() {
 
         <div>
           <p className="mb-2 text-sm font-black text-[var(--dim)]">LIVE POST PREVIEW</p>
-          <div className="mx-auto grid aspect-[4/5] w-full max-w-[440px] grid-rows-[2fr_25fr_14fr] overflow-hidden rounded-xl border border-[var(--border)] bg-[#E8FFEF] text-[#10233C] shadow-sm">
-            <div className="flex items-center overflow-hidden px-4">
-              <h3 className="line-clamp-2 text-[18px] font-bold leading-tight sm:text-[18px]">{draft.headline || "Your headline"}</h3>
+          <div className="mx-auto grid aspect-[4/5] w-full max-w-[440px] grid-rows-[180fr_750fr_420fr] overflow-hidden rounded-xl border border-[var(--border)] bg-[#E8FFEF] text-[#10233C] shadow-sm">
+            <div className="flex items-center overflow-hidden px-[4.8%]">
+              <h3 className="line-clamp-2 text-[18px] font-bold leading-tight text-[#079B72]">{draft.headline || "Your headline"}</h3>
             </div>
             <div className="flex items-center justify-center overflow-hidden bg-[#CDEEDB]">
               {draft.image ? <img src={draft.image} alt="Selected post visual" className="h-full w-full object-cover" /> : <span className="font-bold text-[#079B72]">Your textile image goes here</span>}
             </div>
-            <div className="flex flex-col justify-center overflow-hidden px-4 py-2">
-              <p className="line-clamp-4 text-[18px] font-bold leading-snug sm:text-[18px]">{draft.body.replace(/\\n/g, " ")}</p>
-              <p className="mt-2 line-clamp-1 text-[10px] font-normal text-[#079B72] sm:text-xs">{draft.source}</p>
+            <div className="flex min-h-0 flex-col overflow-hidden px-[4.8%] pt-[3%] pb-[3%]">
+              <p className="line-clamp-4 text-[18px] font-bold leading-[1.2] text-[#10233C]">{draft.body.replace(/\\n/g, " ")}</p>
+              <p className="mt-auto line-clamp-1 text-[10px] font-normal text-[#079B72]">{draft.source}</p>
             </div>
           </div>
           <p className="mt-3 text-center text-xs text-[var(--dim)]">Preview is scaled down. Export creates the full-size 4:5 image.</p>
