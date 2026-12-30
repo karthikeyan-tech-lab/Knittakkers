@@ -76,7 +76,7 @@ export function KnitTakkarsStudio() {
       ctx.beginPath();
       ctx.rect(0, 0, 1080, 180);
       ctx.clip();
-      ctx.fillStyle = "#10233C";
+      ctx.fillStyle = "#079B72";
       ctx.font = "700 45px Roboto, Arial";
       wrapText(ctx, draft.headline.replace(/\\n/g, " "), pad, 36, 976, 54, 2);
       ctx.restore();
