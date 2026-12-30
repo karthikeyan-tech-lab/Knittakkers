@@ -20,7 +20,7 @@ function wrapText(ctx: CanvasRenderingContext2D, text: string, x: number, y: num
     } else line = test;
   }
   if (line) ctx.fillText(line, x, y);
-  return y;
+  return y + lineHeight;
 }
 
 export function KnitTakkarsStudio() {
