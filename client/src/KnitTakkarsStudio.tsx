@@ -77,8 +77,8 @@ export function KnitTakkarsStudio() {
       ctx.rect(0, 0, 1080, 180);
       ctx.clip();
       ctx.fillStyle = "#10233C";
-      ctx.font = "900 58px Roboto, Arial";
-      wrapText(ctx, draft.headline.replace(/\\n/g, " "), pad, 36, 976, 66, 2);
+      ctx.font = "700 45px Roboto, Arial";
+      wrapText(ctx, draft.headline.replace(/\\n/g, " "), pad, 36, 976, 54, 2);
       ctx.restore();
 
       const imageTop = 180;
@@ -184,13 +184,13 @@ export function KnitTakkarsStudio() {
           <p className="mb-2 text-sm font-black text-[var(--dim)]">LIVE POST PREVIEW</p>
           <div className="mx-auto grid aspect-[4/5] w-full max-w-[440px] grid-rows-[2fr_25fr_14fr] overflow-hidden rounded-xl border border-[var(--border)] bg-[#E8FFEF] text-[#10233C] shadow-sm">
             <div className="flex items-center overflow-hidden px-4">
-              <h3 className="line-clamp-2 text-xl font-black leading-tight sm:text-2xl">{draft.headline || "Your headline"}</h3>
+              <h3 className="line-clamp-2 text-[18px] font-bold leading-tight sm:text-[18px]">{draft.headline || "Your headline"}</h3>
             </div>
             <div className="flex items-center justify-center overflow-hidden bg-[#CDEEDB]">
               {draft.image ? <img src={draft.image} alt="Selected post visual" className="h-full w-full object-cover" /> : <span className="font-bold text-[#079B72]">Your textile image goes here</span>}
             </div>
             <div className="flex flex-col justify-center overflow-hidden px-4 py-2">
-              <p className="line-clamp-4 text-xs font-bold leading-snug sm:text-sm">{draft.body.replace(/\\n/g, " ")}</p>
+              <p className="line-clamp-4 text-[18px] font-bold leading-snug sm:text-[18px]">{draft.body.replace(/\\n/g, " ")}</p>
               <p className="mt-2 line-clamp-1 text-[10px] font-normal text-[#079B72] sm:text-xs">{draft.source}</p>
             </div>
           </div>
