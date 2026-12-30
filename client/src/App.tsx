@@ -1,5 +1,6 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { dashboard, type Idea, type Post } from "./data";
+import { KnitTakkarsStudio } from "./KnitTakkarsStudio";
 
 const KINDS = ["Trending news", "Human story", "Light comedy", "Wonder"] as const;
 const STATUSES = ["Idea", "Draft ready", "Approved", "Posted"] as const;
@@ -76,6 +77,7 @@ export function App() {
             Knit Takkars
           </a>
           <nav className="hidden items-center gap-5 text-base font-bold sm:flex" aria-label="Sections">
+            <a href="#studio" className="hover:text-[var(--accent)]">Studio</a>
             <a href="#why" className="hover:text-[var(--accent)]">Why follow</a>
             <a href="#latest" className="hover:text-[var(--accent)]">Latest</a>
             <a href="#journey" className="hover:text-[var(--accent)]">Our journey</a>
@@ -128,6 +130,8 @@ export function App() {
             Snapshot checked {new Date(data.checkedAt).toLocaleString("en-IN", { timeZone: "Asia/Kolkata", day: "numeric", month: "short", hour: "numeric", minute: "2-digit" })} IST
           </p>
         </section>
+
+        <KnitTakkarsStudio />
 
         {/* Why follow */}
         <section id="why" className="mt-16 scroll-mt-24">
