@@ -112,7 +112,7 @@ export function KnitTakkarsStudio() {
       ctx.font = "700 45px Roboto, Arial";
       const bodyEnd = wrapText(ctx, draft.body.replace(/\\n/g, " "), pad, 970, 976, 54, 4);
       ctx.fillStyle = "#079B72";
-      ctx.font = "700 23px Roboto, Arial";
+      ctx.font = "400 23px Roboto, Arial";
       wrapText(ctx, draft.source, pad, Math.min(bodyEnd + 24, 1285), 976, 30, 2);
       ctx.restore();
       const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, "image/png"));
@@ -191,7 +191,7 @@ export function KnitTakkarsStudio() {
             </div>
             <div className="flex flex-col justify-center overflow-hidden px-4 py-2">
               <p className="line-clamp-4 text-xs font-bold leading-snug sm:text-sm">{draft.body.replace(/\\n/g, " ")}</p>
-              <p className="mt-2 line-clamp-1 text-[10px] font-bold text-[#079B72] sm:text-xs">{draft.source}</p>
+              <p className="mt-2 line-clamp-1 text-[10px] font-normal text-[#079B72] sm:text-xs">{draft.source}</p>
             </div>
           </div>
           <p className="mt-3 text-center text-xs text-[var(--dim)]">Preview is scaled down. Export creates the full-size 4:5 image.</p>
