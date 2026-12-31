@@ -8,27 +8,62 @@ const DEFAULT = {
 };
 type Draft = typeof DEFAULT & { image: string };
 
+// Semantic highlight rules: prefer meaningful textile/fashion phrases over generic words.
+const HIGHLIGHT_PHRASES = [
+  "sheer knits", "bold textures", "runway statements", "luxury fashion",
+  "high fashion", "technical knitwear", "functional fabric", "integrated pockets",
+  "warp knit", "warp knitting", "circular fashion", "textile innovation",
+  "smart textiles", "performance fabric", "recycled fibres", "recycled fibers",
+  "sustainable fashion", "moisture wicking", "breathable fabric", "lightweight fabric",
+  "knitted structure", "knitted fabric", "knitwear design", "fashion choice",
+  "fabric technology", "yarn innovation", "4d warp knit"
+].map((phrase) => phrase.split(/\s+/));
+
 const HIGHLIGHT_WORDS = new Set([
-  "stronger", "strong", "strength", "light", "lighter", "lightweight", "durable", "durability",
-  "innovation", "innovative", "smart", "technology", "performance", "breathable", "comfort",
-  "recycled", "recycling", "sustainable", "sustainability", "eco-friendly", "bio-based",
-  "yarn", "fibre", "fiber", "fabric", "knit", "knitted", "knitting", "warp-knit", "spacer",
-  "sportswear", "outdoor", "stretch", "stretchable", "moisture", "wicking", "cooling",
-  "soft", "softness", "denier", "polyester", "cotton", "regenerated", "circular",
-  "future", "advanced", "breakthrough", "patent", "patented", "reusable",
-  "odyssey", "costume", "costumes", "history", "linen", "leather", "bronze", "texture", "textures", "journey", "journeys", "cinema", "film"
+  "sheer", "texture", "textures", "runway", "luxury", "fashion", "knitwear",
+  "knitting", "knitted", "knit", "yarn", "fibre", "fibres", "fiber", "fibers",
+  "fabric", "fabrics", "warp", "weft", "jersey", "rib", "jacquard", "gauge",
+  "sportswear", "performance", "breathable", "wicking", "cooling", "stretch",
+  "innovation", "innovative", "technology", "technical", "sustainable",
+  "sustainability", "recycled", "recycling", "regenerated", "circular",
+  "bio-based", "biobased", "durable", "durability", "lightweight", "comfort",
+  "functional", "structure", "structures", "mesh", "seamless", "spacer",
+  "odyssey", "costume", "costumes", "history", "linen", "leather", "bronze",
+  "cinema", "film", "integrated", "ventilation", "storage", "patented",
+  "breakthrough", "advanced"
 ]);
 
-function isHighlightToken(token: string) {
-  const clean = token.toLowerCase().replace(/^[^a-z0-9]+|[^a-z0-9-]+$/g, "");
-  return HIGHLIGHT_WORDS.has(clean) || /^[A-Z]{2,}(?:-[A-Z0-9]+)*$/.test(token.replace(/[^A-Za-z0-9-]/g, ""));
+function normalizeHighlightWord(word: string) {
+  return word.toLowerCase().replace(/^[^a-z0-9]+|[^a-z0-9-]+$/g, "").replace(/[’']/g, "");
+}
+
+function getHighlightFlags(text: string) {
+  const parts = text.split(/(\s+)/).filter(Boolean);
+  const tokenIndexes = parts.map((part, index) => ({ part, index })).filter(({ part }) => !/^\s+$/.test(part));
+  const normalized = tokenIndexes.map(({ part }) => normalizeHighlightWord(part));
+  const flags = parts.map(() => false);
+
+  // Match complete concepts first, including phrases that contain ordinary words.
+  for (let i = 0; i < normalized.length; i++) {
+    for (const phrase of HIGHLIGHT_PHRASES) {
+      if (phrase.every((word, offset) => normalized[i + offset] === word)) {
+        for (let offset = 0; offset < phrase.length; offset++) {
+          flags[tokenIndexes[i + offset].index] = true;
+        }
+        break;
+      }
+    }
+  }
+
+  // Then highlight strong standalone textile, material and fashion vocabulary.
+  tokenIndexes.forEach(({ part, index }, tokenIndex) => {
+    if (HIGHLIGHT_WORDS.has(normalized[tokenIndex])) flags[index] = true;
+  });
+  return parts.map((part, index) => ({ text: part, highlight: flags[index] }));
 }
 
 function highlightedParts(text: string) {
-  return text.split(/(\s+)/).filter(Boolean).map((part) => ({
-    text: part,
-    highlight: !/^\s+$/.test(part) && isHighlightToken(part),
-  }));
+  return getHighlightFlags(text);
 }
 
 function drawHighlightedText(ctx: CanvasRenderingContext2D, text: string, x: number, y: number, maxWidth: number, lineHeight: number, maxLines = Infinity, align: "left" | "center" = "left") {
@@ -49,12 +84,12 @@ function drawHighlightedText(ctx: CanvasRenderingContext2D, text: string, x: num
   visible.forEach((lineText, index) => {
     const lineWidth = ctx.measureText(lineText).width;
     let cursorX = align === "center" ? x + (maxWidth - lineWidth) / 2 : x;
-    const wordsInLine = lineText.split(/\s+/);
-    wordsInLine.forEach((word, wordIndex) => {
-      ctx.fillStyle = isHighlightToken(word) ? "#079B72" : "#10233C";
-      ctx.fillText(word, cursorX, y + index * lineHeight);
-      cursorX += ctx.measureText(word).width;
-      if (wordIndex < wordsInLine.length - 1) cursorX += ctx.measureText(" ").width;
+    const parts = getHighlightFlags(lineText).filter((part) => !/^\s+$/.test(part.text));
+    parts.forEach((part, wordIndex) => {
+      ctx.fillStyle = part.highlight ? "#079B72" : "#10233C";
+      ctx.fillText(part.text, cursorX, y + index * lineHeight);
+      cursorX += ctx.measureText(part.text).width;
+      if (wordIndex < parts.length - 1) cursorX += ctx.measureText(" ").width;
     });
   });
   if (lines.length > maxLines && visible.length) {
