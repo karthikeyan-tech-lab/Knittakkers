@@ -13,14 +13,14 @@ type Draft = typeof DEFAULT & { image: string };
 
 // Manual phrase matching: only words/phrases entered by the user are highlighted.
 function normalizeHighlightWord(word: string) {
-  return word.toLowerCase().replace(/^[^a-z0-9]+|[^a-z0-9-]+$/g, "");
+  return word.toLowerCase().replace(/^[^a-z0-9]+|[^a-z0-9.,-]+$/g, "").replace(/[₹$€£]/g, "");
 }
 
 function getHighlightFlags(text: string, highlightWords: string) {
   const parts = text.split(/(\s+)/).filter(Boolean);
   const tokens = parts.map((part, index) => ({ part, index })).filter(({ part }) => !/^\s+$/.test(part));
   const normalized = tokens.map(({ part }) => normalizeHighlightWord(part));
-  const phrases = highlightWords.split(",").map((phrase) =>
+  const phrases = highlightWords.split(/[;\\n]/).map((phrase) =>
     phrase.trim().split(/\s+/).map(normalizeHighlightWord).filter(Boolean)
   ).filter((phrase) => phrase.length > 0);
   const flags = parts.map(() => false);
@@ -243,9 +243,9 @@ export function KnitTakkarsStudio() {
             <label htmlFor="studio-highlight-words" className="text-sm font-black">Highlight words / phrases</label>
             <input id="studio-highlight-words" value={draft.highlightWords}
               onChange={(e) => update("highlightWords", e.target.value)}
-              placeholder="Khadi, sales, artisans, heritage"
+              placeholder="Khadi; ₹32,505 crore; artisans; heritage"
               className="mt-2 w-full rounded-2xl border border-[var(--border)] bg-[var(--bg)] p-3 text-base" />
-            <p className="mt-1 text-xs text-[var(--dim)]">Type words or phrases separated by commas. Only these will appear in Deep Mint.</p>
+            <p className="mt-1 text-xs text-[var(--dim)]">Separate entries with semicolons (;) or new lines. Commas inside numbers are preserved. Only matching entries appear in Deep Mint.</p>
           </div>
           <div className="grid grid-cols-2 gap-3">
             <label className="text-sm font-black">Highlight colour
