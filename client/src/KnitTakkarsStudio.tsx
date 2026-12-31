@@ -32,7 +32,7 @@ function highlightedParts(text: string) {
 }
 
 function drawHighlightedText(ctx: CanvasRenderingContext2D, text: string, x: number, y: number, maxWidth: number, lineHeight: number, maxLines = Infinity, align: "left" | "center" = "left") {
-  const words = text.replace(/\\n/g, " ").trim().split(/\\s+/).filter(Boolean);
+  const words = text.replace(/\n/g, " ").trim().split(/\s+/).filter(Boolean);
   const lines: string[] = [];
   let line = "";
   for (const word of words) {
@@ -49,7 +49,7 @@ function drawHighlightedText(ctx: CanvasRenderingContext2D, text: string, x: num
   visible.forEach((lineText, index) => {
     const lineWidth = ctx.measureText(lineText).width;
     let cursorX = align === "center" ? x + (maxWidth - lineWidth) / 2 : x;
-    const wordsInLine = lineText.split(/\\s+/);
+    const wordsInLine = lineText.split(/\s+/);
     wordsInLine.forEach((word, wordIndex) => {
       ctx.fillStyle = isHighlightToken(word) ? "#079B72" : "#10233C";
       ctx.fillText(word, cursorX, y + index * lineHeight);
@@ -136,10 +136,10 @@ export function KnitTakkarsStudio() {
       ctx.rect(0, 0, 1080, 180);
       ctx.clip();
       ctx.font = "700 45px Roboto, Arial";
-      const headlineLines = draft.headline.trim().split(/\\s+/).length > 5 ? 2 : 1;
+      const headlineLines = draft.headline.trim().split(/\s+/).length > 5 ? 2 : 1;
       const headlineLineHeight = 54;
       const headlineStartY = 90 - ((headlineLines - 1) * headlineLineHeight) / 2;
-      drawHighlightedText(ctx, draft.headline.replace(/\\n/g, " "), pad, headlineStartY, 976, headlineLineHeight, 2, "center");
+      drawHighlightedText(ctx, draft.headline.replace(/\n/g, " "), pad, headlineStartY, 976, headlineLineHeight, 2, "center");
       ctx.restore();
 
       const imageTop = 180;
@@ -173,7 +173,7 @@ export function KnitTakkarsStudio() {
       ctx.clip();
       ctx.textBaseline = "top";
       ctx.font = "700 45px Roboto, Arial";
-      drawHighlightedText(ctx, draft.body.replace(/\\n/g, " "), pad, 970, 976, 54, 5);
+      drawHighlightedText(ctx, draft.body.replace(/\n/g, " "), pad, 970, 976, 54, 5);
       ctx.fillStyle = "#079B72";
       ctx.font = "400 23px Roboto, Arial";
       ctx.textBaseline = "bottom";
@@ -258,7 +258,7 @@ export function KnitTakkarsStudio() {
               {draft.image ? <img src={draft.image} alt="Selected post visual" className="h-full w-full object-cover" /> : <span className="font-bold text-[#079B72]">Your textile image goes here</span>}
             </div>
             <div className="flex min-h-0 flex-col overflow-hidden px-[4.8%] pt-[3%] pb-[3%]">
-              <p className="whitespace-normal break-words text-[18px] font-bold leading-[1.15] text-[#10233C]">{highlightedParts(draft.body.replace(/\\n/g, " ")).map((part, i) => <span key={i} className={part.highlight ? "text-[#079B72]" : "text-[#10233C]"}>{part.text}</span>)}</p>
+              <p className="whitespace-normal break-words text-[18px] font-bold leading-[1.15] text-[#10233C]">{highlightedParts(draft.body.replace(/\n/g, " ")).map((part, i) => <span key={i} className={part.highlight ? "text-[#079B72]" : "text-[#10233C]"}>{part.text}</span>)}</p>
               <p className="mt-auto line-clamp-1 text-[10px] font-normal text-[#079B72]">{draft.source}</p>
             </div>
           </div>
