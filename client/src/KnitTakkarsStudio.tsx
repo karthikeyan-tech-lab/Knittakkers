@@ -13,7 +13,11 @@ type Draft = typeof DEFAULT & { image: string };
 
 // Manual phrase matching: only words/phrases entered by the user are highlighted.
 function normalizeHighlightWord(word: string) {
-  return word.toLowerCase().replace(/^[^a-z0-9]+|[^a-z0-9.,-]+$/g, "").replace(/[₹$€£]/g, "");
+  // Remove punctuation at token edges, but keep commas inside numbers such as 32,505.
+  return word.toLowerCase()
+    .replace(/^[^a-z0-9]+/g, "")
+    .replace(/[.,!?;:)]}]+$/g, "")
+    .replace(/[₹$€£]/g, "");
 }
 
 function getHighlightFlags(text: string, highlightWords: string) {
