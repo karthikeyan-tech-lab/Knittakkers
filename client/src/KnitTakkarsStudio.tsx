@@ -20,7 +20,7 @@ function getHighlightFlags(text: string, highlightWords: string) {
   const parts = text.split(/(\s+)/).filter(Boolean);
   const tokens = parts.map((part, index) => ({ part, index })).filter(({ part }) => !/^\s+$/.test(part));
   const normalized = tokens.map(({ part }) => normalizeHighlightWord(part));
-  const phrases = highlightWords.split(/[;\\n]|,(?!\\d)/).map((phrase) =>
+  const phrases = highlightWords.split(/[;\n]|,(?!\d)/).map((phrase) =>
     phrase.trim().split(/\s+/).map(normalizeHighlightWord).filter(Boolean)
   ).filter((phrase) => phrase.length > 0);
   const flags = parts.map(() => false);
