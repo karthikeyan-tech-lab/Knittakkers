@@ -23,21 +23,21 @@ function normalizeHighlightWord(word: string) {
 function getSelectableTerms(text: string) {
   const terms: string[] = [];
   const add = (value: string) => {
-    const cleaned = value.trim().replace(/^[^\\p{L}\\p{N}₹$€£]+|[^\\p{L}\\p{N}.,₹$€£%-]+$/gu, "");
+    const cleaned = value.trim().replace(/^[^\p{L}\p{N}₹$€£]+|[^\p{L}\p{N}.,₹$€£%-]+$/gu, "");
     if (cleaned && !terms.some((item) => item.toLowerCase() === cleaned.toLowerCase())) terms.push(cleaned);
   };
-  // Keep common currency amounts together as one selectable phrase.
-  const amountMatches = text.match(/(?:₹|[$€£])?\\s?\\d[\\d,]*(?:\\.\\d+)?\\s+(?:crore|lakh|million|billion)/gi) || [];
+  // Add currency/quantity phrases first so amounts remain selectable as one item.
+  const amountMatches = text.match(/(?:₹|[$€£])?\s?\d[\d,]*(?:\.\d+)?\s+(?:crore|lakh|million|billion)/gi) || [];
   amountMatches.forEach(add);
-  text.split(/\\s+/).forEach((token) => {
-    const cleaned = token.replace(/^[^\\p{L}\\p{N}₹$€£]+|[^\\p{L}\\p{N}.,₹$€£%-]+$/gu, "");
+  text.split(/\s+/).forEach((token) => {
+    const cleaned = token.replace(/^[^\p{L}\p{N}₹$€£]+|[^\p{L}\p{N}.,₹$€£%-]+$/gu, "");
     if (cleaned) add(cleaned);
   });
   return terms.slice(0, 80);
 }
 
 function splitHighlightEntries(value: string) {
-  return value.split(/[;\\n]|,(?!\\d)/).map((item) => item.trim()).filter(Boolean);
+  return value.split(/[;\n]|,(?!\d)/).map((item) => item.trim()).filter(Boolean);
 }
 
 function getHighlightFlags(text: string, highlightWords: string) {
