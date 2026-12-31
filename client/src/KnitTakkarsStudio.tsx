@@ -5,68 +5,43 @@ const DEFAULT = {
   headline: "Your knit story starts here!",
   body: "Write a sweet, meaningful story from the world of knitting. Keep it clear, useful and easy to read.",
   source: "Source: Add your source",
+  highlightWords: "",
+  highlightColor: "#079B72",
+  normalColor: "#10233C",
 };
 type Draft = typeof DEFAULT & { image: string };
 
-// Semantic highlight rules: prefer meaningful textile/fashion phrases over generic words.
-const HIGHLIGHT_PHRASES = [
-  "sheer knits", "bold textures", "runway statements", "luxury fashion",
-  "high fashion", "technical knitwear", "functional fabric", "integrated pockets",
-  "warp knit", "warp knitting", "circular fashion", "textile innovation",
-  "smart textiles", "performance fabric", "recycled fibres", "recycled fibers",
-  "sustainable fashion", "moisture wicking", "breathable fabric", "lightweight fabric",
-  "knitted structure", "knitted fabric", "knitwear design", "fashion choice",
-  "fabric technology", "yarn innovation", "4d warp knit"
-].map((phrase) => phrase.split(/\s+/));
-
-const HIGHLIGHT_WORDS = new Set([
-  "sheer", "texture", "textures", "runway", "luxury", "fashion", "knitwear",
-  "knitting", "knitted", "knit", "yarn", "fibre", "fibres", "fiber", "fibers",
-  "fabric", "fabrics", "warp", "weft", "jersey", "rib", "jacquard", "gauge",
-  "sportswear", "performance", "breathable", "wicking", "cooling", "stretch",
-  "innovation", "innovative", "technology", "technical", "sustainable",
-  "sustainability", "recycled", "recycling", "regenerated", "circular",
-  "bio-based", "biobased", "durable", "durability", "lightweight", "comfort",
-  "functional", "structure", "structures", "mesh", "seamless", "spacer",
-  "odyssey", "costume", "costumes", "history", "linen", "leather", "bronze",
-  "cinema", "film", "integrated", "ventilation", "storage", "patented",
-  "breakthrough", "advanced"
-]);
-
+// Manual phrase matching: only words/phrases entered by the user are highlighted.
 function normalizeHighlightWord(word: string) {
-  return word.toLowerCase().replace(/^[^a-z0-9]+|[^a-z0-9-]+$/g, "").replace(/[’']/g, "");
+  return word.toLowerCase().replace(/^[^a-z0-9]+|[^a-z0-9-]+$/g, "");
 }
 
-function getHighlightFlags(text: string) {
+function getHighlightFlags(text: string, highlightWords: string) {
   const parts = text.split(/(\s+)/).filter(Boolean);
-  const tokenIndexes = parts.map((part, index) => ({ part, index })).filter(({ part }) => !/^\s+$/.test(part));
-  const normalized = tokenIndexes.map(({ part }) => normalizeHighlightWord(part));
+  const tokens = parts.map((part, index) => ({ part, index })).filter(({ part }) => !/^\s+$/.test(part));
+  const normalized = tokens.map(({ part }) => normalizeHighlightWord(part));
+  const phrases = highlightWords.split(",").map((phrase) =>
+    phrase.trim().split(/\s+/).map(normalizeHighlightWord).filter(Boolean)
+  ).filter((phrase) => phrase.length > 0);
   const flags = parts.map(() => false);
 
-  // Match complete concepts first, including phrases that contain ordinary words.
   for (let i = 0; i < normalized.length; i++) {
-    for (const phrase of HIGHLIGHT_PHRASES) {
+    for (const phrase of phrases) {
       if (phrase.every((word, offset) => normalized[i + offset] === word)) {
         for (let offset = 0; offset < phrase.length; offset++) {
-          flags[tokenIndexes[i + offset].index] = true;
+          flags[tokens[i + offset].index] = true;
         }
-        break;
       }
     }
   }
-
-  // Then highlight strong standalone textile, material and fashion vocabulary.
-  tokenIndexes.forEach(({ part, index }, tokenIndex) => {
-    if (HIGHLIGHT_WORDS.has(normalized[tokenIndex])) flags[index] = true;
-  });
   return parts.map((part, index) => ({ text: part, highlight: flags[index] }));
 }
 
-function highlightedParts(text: string) {
-  return getHighlightFlags(text);
+function highlightedParts(text: string, highlightWords: string) {
+  return getHighlightFlags(text, highlightWords);
 }
 
-function drawHighlightedText(ctx: CanvasRenderingContext2D, text: string, x: number, y: number, maxWidth: number, lineHeight: number, maxLines = Infinity, align: "left" | "center" = "left") {
+function drawHighlightedText(ctx: CanvasRenderingContext2D, text: string, x: number, y: number, maxWidth: number, lineHeight: number, maxLines = Infinity, align: "left" | "center" = "left", highlightWords = "", highlightColor = "#079B72", normalColor = "#10233C") {
   const words = text.replace(/\n/g, " ").trim().split(/\s+/).filter(Boolean);
   const lines: string[] = [];
   let line = "";
@@ -75,18 +50,16 @@ function drawHighlightedText(ctx: CanvasRenderingContext2D, text: string, x: num
     if (line && ctx.measureText(candidate).width > maxWidth) {
       lines.push(line);
       line = word;
-    } else {
-      line = candidate;
-    }
+    } else line = candidate;
   }
   if (line) lines.push(line);
   const visible = lines.slice(0, maxLines);
   visible.forEach((lineText, index) => {
     const lineWidth = ctx.measureText(lineText).width;
     let cursorX = align === "center" ? x + (maxWidth - lineWidth) / 2 : x;
-    const parts = getHighlightFlags(lineText).filter((part) => !/^\s+$/.test(part.text));
+    const parts = getHighlightFlags(lineText, highlightWords).filter((part) => !/^\s+$/.test(part.text));
     parts.forEach((part, wordIndex) => {
-      ctx.fillStyle = part.highlight ? "#079B72" : "#10233C";
+      ctx.fillStyle = part.highlight ? highlightColor : normalColor;
       ctx.fillText(part.text, cursorX, y + index * lineHeight);
       cursorX += ctx.measureText(part.text).width;
       if (wordIndex < parts.length - 1) cursorX += ctx.measureText(" ").width;
@@ -96,7 +69,7 @@ function drawHighlightedText(ctx: CanvasRenderingContext2D, text: string, x: num
     const last = visible[visible.length - 1];
     const lastWidth = ctx.measureText(last).width;
     const ellipsisX = align === "center" ? x + (maxWidth - lastWidth) / 2 + lastWidth : x + lastWidth;
-    ctx.fillStyle = "#10233C";
+    ctx.fillStyle = normalColor;
     ctx.fillText("…", Math.min(x + maxWidth - ctx.measureText("…").width, ellipsisX), y + (visible.length - 1) * lineHeight);
   }
   return y + visible.length * lineHeight;
@@ -174,7 +147,7 @@ export function KnitTakkarsStudio() {
       const headlineLines = draft.headline.trim().split(/\s+/).length > 5 ? 2 : 1;
       const headlineLineHeight = 54;
       const headlineStartY = 90 - ((headlineLines - 1) * headlineLineHeight) / 2;
-      drawHighlightedText(ctx, draft.headline.replace(/\n/g, " "), pad, headlineStartY, 976, headlineLineHeight, 2, "center");
+      drawHighlightedText(ctx, draft.headline.replace(/\n/g, " "), pad, headlineStartY, 976, headlineLineHeight, 2, "center", draft.highlightWords, draft.highlightColor, draft.normalColor);
       ctx.restore();
 
       const imageTop = 180;
@@ -208,7 +181,7 @@ export function KnitTakkarsStudio() {
       ctx.clip();
       ctx.textBaseline = "top";
       ctx.font = "700 45px Roboto, Arial";
-      drawHighlightedText(ctx, draft.body.replace(/\n/g, " "), pad, 970, 976, 54, 5);
+      drawHighlightedText(ctx, draft.body.replace(/\n/g, " "), pad, 970, 976, 54, 5, "left", draft.highlightWords, draft.highlightColor, draft.normalColor);
       ctx.fillStyle = "#079B72";
       ctx.font = "400 23px Roboto, Arial";
       ctx.textBaseline = "bottom";
@@ -267,6 +240,28 @@ export function KnitTakkarsStudio() {
               className="mt-2 w-full rounded-2xl border border-[var(--border)] bg-[var(--bg)] p-3 text-base leading-relaxed" />
           </div>
           <div>
+            <label htmlFor="studio-highlight-words" className="text-sm font-black">Highlight words / phrases</label>
+            <input id="studio-highlight-words" value={draft.highlightWords}
+              onChange={(e) => update("highlightWords", e.target.value)}
+              placeholder="Khadi, sales, artisans, heritage"
+              className="mt-2 w-full rounded-2xl border border-[var(--border)] bg-[var(--bg)] p-3 text-base" />
+            <p className="mt-1 text-xs text-[var(--dim)]">Type words or phrases separated by commas. Only these will appear in Deep Mint.</p>
+          </div>
+          <div className="grid grid-cols-2 gap-3">
+            <label className="text-sm font-black">Highlight colour
+              <input aria-label="Highlight text colour" type="color" value={draft.highlightColor}
+                onChange={(e) => update("highlightColor", e.target.value)}
+                className="mt-2 h-11 w-full cursor-pointer rounded-xl border border-[var(--border)] bg-[var(--bg)] p-1" />
+              <span className="mt-1 block text-xs font-normal text-[var(--dim)]">{draft.highlightColor}</span>
+            </label>
+            <label className="text-sm font-black">Normal text colour
+              <input aria-label="Normal text colour" type="color" value={draft.normalColor}
+                onChange={(e) => update("normalColor", e.target.value)}
+                className="mt-2 h-11 w-full cursor-pointer rounded-xl border border-[var(--border)] bg-[var(--bg)] p-1" />
+              <span className="mt-1 block text-xs font-normal text-[var(--dim)]">{draft.normalColor}</span>
+            </label>
+          </div>
+          <div>
             <label htmlFor="studio-source" className="text-sm font-black">Source credit</label>
             <input id="studio-source" maxLength={120} value={draft.source}
               onChange={(e) => update("source", e.target.value)}
@@ -287,13 +282,13 @@ export function KnitTakkarsStudio() {
           <p className="mb-2 text-sm font-black text-[var(--dim)]">LIVE POST PREVIEW</p>
           <div className="mx-auto grid aspect-[4/5] w-full max-w-[440px] grid-rows-[180fr_750fr_420fr] overflow-hidden rounded-xl border border-[var(--border)] bg-[#E8FFEF] text-[#10233C] shadow-sm">
             <div className="flex items-center justify-center overflow-hidden px-[4.8%] text-center">
-              <h3 className="line-clamp-2 w-full text-center text-[18px] font-bold leading-tight text-[#10233C]">{highlightedParts(draft.headline || "Your headline").map((part, i) => <span key={i} className={part.highlight ? "text-[#079B72]" : "text-[#10233C]"}>{part.text}</span>)}</h3>
+              <h3 className="line-clamp-2 w-full text-center text-[18px] font-bold leading-tight text-[#10233C]">{highlightedParts(draft.headline || "Your headline", draft.highlightWords).map((part, i) => <span key={i} style={{ color: part.highlight ? draft.highlightColor : draft.normalColor }}>{part.text}</span>)}</h3>
             </div>
             <div className="flex items-center justify-center overflow-hidden rounded-[14px] bg-[#CDEEDB]">
               {draft.image ? <img src={draft.image} alt="Selected post visual" className="h-full w-full object-cover" /> : <span className="font-bold text-[#079B72]">Your textile image goes here</span>}
             </div>
             <div className="flex min-h-0 flex-col overflow-hidden px-[4.8%] pt-[3%] pb-[3%]">
-              <p className="whitespace-normal break-words text-[18px] font-bold leading-[1.15] text-[#10233C]">{highlightedParts(draft.body.replace(/\n/g, " ")).map((part, i) => <span key={i} className={part.highlight ? "text-[#079B72]" : "text-[#10233C]"}>{part.text}</span>)}</p>
+              <p className="whitespace-normal break-words text-[18px] font-bold leading-[1.15] text-[#10233C]">{highlightedParts(draft.body.replace(/\n/g, " "), draft.highlightWords).map((part, i) => <span key={i} style={{ color: part.highlight ? draft.highlightColor : draft.normalColor }}>{part.text}</span>)}</p>
               <p className="mt-auto line-clamp-1 text-[10px] font-normal text-[#079B72]">{draft.source}</p>
             </div>
           </div>
