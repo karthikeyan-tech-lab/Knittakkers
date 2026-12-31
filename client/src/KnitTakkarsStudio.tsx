@@ -98,6 +98,23 @@ function drawHighlightedText(ctx: CanvasRenderingContext2D, text: string, x: num
   return y + visible.length * lineHeight;
 }
 
+function countWrappedLines(ctx: CanvasRenderingContext2D, text: string, maxWidth: number) {
+  const words = text.replace(/\n/g, " ").trim().split(/\s+/).filter(Boolean);
+  let lines = 0;
+  let line = "";
+  for (const word of words) {
+    const candidate = line ? line + " " + word : word;
+    if (line && ctx.measureText(candidate).width > maxWidth) {
+      lines++;
+      line = word;
+    } else {
+      line = candidate;
+    }
+  }
+  if (line) lines++;
+  return Math.max(1, lines);
+}
+
 function wrapText(ctx: CanvasRenderingContext2D, text: string, x: number, y: number, maxWidth: number, lineHeight: number, maxLines = Infinity) {
   const words = text.trim().split(/\s+/).filter(Boolean);
   let line = "";
@@ -203,8 +220,22 @@ export function KnitTakkarsStudio() {
       ctx.rect(0, 930, 1080, 420);
       ctx.clip();
       ctx.textBaseline = "top";
-      ctx.font = "700 45px Roboto, Arial";
-      drawHighlightedText(ctx, draft.body.replace(/\n/g, " "), pad, 970, 976, 54, 5, "left", draft.highlightWords, draft.highlightColor, draft.normalColor);
+      const bodyText = draft.body.replace(/\n/g, " ");
+      // Fit the complete story into the content area instead of cutting off the final line.
+      const bodyTop = 965;
+      const bodyBottom = 1285;
+      let bodyFontSize = 45;
+      let bodyLineHeight = 54;
+      let bodyLines = 1;
+      while (bodyFontSize >= 28) {
+        ctx.font = `700 ${bodyFontSize}px Roboto, Arial`;
+        bodyLineHeight = Math.round(bodyFontSize * 1.2);
+        bodyLines = countWrappedLines(ctx, bodyText, 976);
+        if (bodyLines * bodyLineHeight <= bodyBottom - bodyTop) break;
+        bodyFontSize -= 1;
+      }
+      ctx.font = `700 ${bodyFontSize}px Roboto, Arial`;
+      drawHighlightedText(ctx, bodyText, pad, bodyTop, 976, bodyLineHeight, bodyLines, "left", draft.highlightWords, draft.highlightColor, draft.normalColor);
       ctx.fillStyle = "#079B72";
       ctx.font = "400 23px Roboto, Arial";
       ctx.textBaseline = "bottom";
