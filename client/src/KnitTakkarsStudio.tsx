@@ -15,7 +15,8 @@ const HIGHLIGHT_WORDS = new Set([
   "yarn", "fibre", "fiber", "fabric", "knit", "knitted", "knitting", "warp-knit", "spacer",
   "sportswear", "outdoor", "stretch", "stretchable", "moisture", "wicking", "cooling",
   "soft", "softness", "denier", "polyester", "cotton", "regenerated", "circular",
-  "future", "advanced", "breakthrough", "patent", "patented", "reusable"
+  "future", "advanced", "breakthrough", "patent", "patented", "reusable",
+  "odyssey", "costume", "costumes", "history", "linen", "leather", "bronze", "texture", "textures", "journey", "journeys", "cinema", "film"
 ]);
 
 function isHighlightToken(token: string) {
@@ -30,29 +31,40 @@ function highlightedParts(text: string) {
   }));
 }
 
-function drawHighlightedText(ctx: CanvasRenderingContext2D, text: string, x: number, y: number, maxWidth: number, lineHeight: number, maxLines = Infinity) {
-  const tokens = text.trim().split(/(\s+)/).filter(Boolean);
-  let cursorX = x;
-  let lines = 1;
-  for (const token of tokens) {
-    const width = ctx.measureText(token).width;
-    if (!/^\s+$/.test(token) && cursorX > x && cursorX + width > x + maxWidth) {
-      if (lines >= maxLines) {
-        ctx.fillStyle = "#10233C";
-        ctx.fillText("…", Math.max(x, cursorX - ctx.measureText("…").width), y);
-        return y + lineHeight;
-      }
-      cursorX = x;
-      y += lineHeight;
-      lines++;
+function drawHighlightedText(ctx: CanvasRenderingContext2D, text: string, x: number, y: number, maxWidth: number, lineHeight: number, maxLines = Infinity, align: "left" | "center" = "left") {
+  const words = text.replace(/\\n/g, " ").trim().split(/\\s+/).filter(Boolean);
+  const lines: string[] = [];
+  let line = "";
+  for (const word of words) {
+    const candidate = line ? line + " " + word : word;
+    if (line && ctx.measureText(candidate).width > maxWidth) {
+      lines.push(line);
+      line = word;
+    } else {
+      line = candidate;
     }
-    if (!/^\s+$/.test(token)) {
-      ctx.fillStyle = isHighlightToken(token) ? "#079B72" : "#10233C";
-      ctx.fillText(token, cursorX, y);
-    }
-    cursorX += width;
   }
-  return y + lineHeight;
+  if (line) lines.push(line);
+  const visible = lines.slice(0, maxLines);
+  visible.forEach((lineText, index) => {
+    const lineWidth = ctx.measureText(lineText).width;
+    let cursorX = align === "center" ? x + (maxWidth - lineWidth) / 2 : x;
+    const wordsInLine = lineText.split(/\\s+/);
+    wordsInLine.forEach((word, wordIndex) => {
+      ctx.fillStyle = isHighlightToken(word) ? "#079B72" : "#10233C";
+      ctx.fillText(word, cursorX, y + index * lineHeight);
+      cursorX += ctx.measureText(word).width;
+      if (wordIndex < wordsInLine.length - 1) cursorX += ctx.measureText(" ").width;
+    });
+  });
+  if (lines.length > maxLines && visible.length) {
+    const last = visible[visible.length - 1];
+    const lastWidth = ctx.measureText(last).width;
+    const ellipsisX = align === "center" ? x + (maxWidth - lastWidth) / 2 + lastWidth : x + lastWidth;
+    ctx.fillStyle = "#10233C";
+    ctx.fillText("…", Math.min(x + maxWidth - ctx.measureText("…").width, ellipsisX), y + (visible.length - 1) * lineHeight);
+  }
+  return y + visible.length * lineHeight;
 }
 
 function wrapText(ctx: CanvasRenderingContext2D, text: string, x: number, y: number, maxWidth: number, lineHeight: number, maxLines = Infinity) {
@@ -127,7 +139,7 @@ export function KnitTakkarsStudio() {
       const headlineLines = draft.headline.trim().split(/\\s+/).length > 5 ? 2 : 1;
       const headlineLineHeight = 54;
       const headlineStartY = 90 - ((headlineLines - 1) * headlineLineHeight) / 2;
-      drawHighlightedText(ctx, draft.headline.replace(/\\n/g, " "), pad, headlineStartY, 976, headlineLineHeight, 2);
+      drawHighlightedText(ctx, draft.headline.replace(/\\n/g, " "), pad, headlineStartY, 976, headlineLineHeight, 2, "center");
       ctx.restore();
 
       const imageTop = 180;
@@ -161,7 +173,7 @@ export function KnitTakkarsStudio() {
       ctx.clip();
       ctx.textBaseline = "top";
       ctx.font = "700 45px Roboto, Arial";
-      drawHighlightedText(ctx, draft.body.replace(/\\n/g, " "), pad, 970, 976, 54, 4);
+      drawHighlightedText(ctx, draft.body.replace(/\\n/g, " "), pad, 970, 976, 54, 5);
       ctx.fillStyle = "#079B72";
       ctx.font = "400 23px Roboto, Arial";
       ctx.textBaseline = "bottom";
