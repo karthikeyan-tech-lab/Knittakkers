@@ -20,6 +20,26 @@ function normalizeHighlightWord(word: string) {
     .replace(/[₹$€£]/g, "");
 }
 
+function getSelectableTerms(text: string) {
+  const terms: string[] = [];
+  const add = (value: string) => {
+    const cleaned = value.trim().replace(/^[^\\p{L}\\p{N}₹$€£]+|[^\\p{L}\\p{N}.,₹$€£%-]+$/gu, "");
+    if (cleaned && !terms.some((item) => item.toLowerCase() === cleaned.toLowerCase())) terms.push(cleaned);
+  };
+  // Keep common currency amounts together as one selectable phrase.
+  const amountMatches = text.match(/(?:₹|[$€£])?\\s?\\d[\\d,]*(?:\\.\\d+)?\\s+(?:crore|lakh|million|billion)/gi) || [];
+  amountMatches.forEach(add);
+  text.split(/\\s+/).forEach((token) => {
+    const cleaned = token.replace(/^[^\\p{L}\\p{N}₹$€£]+|[^\\p{L}\\p{N}.,₹$€£%-]+$/gu, "");
+    if (cleaned) add(cleaned);
+  });
+  return terms.slice(0, 80);
+}
+
+function splitHighlightEntries(value: string) {
+  return value.split(/[;\\n]|,(?!\\d)/).map((item) => item.trim()).filter(Boolean);
+}
+
 function getHighlightFlags(text: string, highlightWords: string) {
   const parts = text.split(/(\s+)/).filter(Boolean);
   const tokens = parts.map((part, index) => ({ part, index })).filter(({ part }) => !/^\s+$/.test(part));
@@ -244,12 +264,30 @@ export function KnitTakkarsStudio() {
               className="mt-2 w-full rounded-2xl border border-[var(--border)] bg-[var(--bg)] p-3 text-base leading-relaxed" />
           </div>
           <div>
-            <label htmlFor="studio-highlight-words" className="text-sm font-black">Highlight words / phrases</label>
+            <p className="text-sm font-black">Select words to highlight</p>
+            <p className="mt-1 text-xs text-[var(--dim)]">Tap any word or phrase. Selected items turn Deep Mint in the preview and PNG.</p>
+            <div className="mt-2 grid max-h-56 grid-cols-2 gap-2 overflow-y-auto rounded-2xl border border-[var(--border)] bg-[var(--bg)] p-3 sm:grid-cols-3">
+              {getSelectableTerms(draft.headline + " " + draft.body).map((term) => {
+                const selected = splitHighlightEntries(draft.highlightWords).some((item) => normalizeHighlightWord(item) === normalizeHighlightWord(term));
+                return <label key={term} className="flex min-w-0 items-center gap-2 text-sm">
+                  <input type="checkbox" checked={selected}
+                    onChange={(e) => {
+                      const current = splitHighlightEntries(draft.highlightWords);
+                      const next = e.target.checked
+                        ? [...current, term]
+                        : current.filter((item) => normalizeHighlightWord(item) !== normalizeHighlightWord(term));
+                      update("highlightWords", next.join("; "));
+                    }}
+                    className="h-4 w-4 shrink-0 accent-[#079B72]" />
+                  <span className="truncate">{term}</span>
+                </label>;
+              })}
+            </div>
+            <label htmlFor="studio-highlight-words" className="mt-3 block text-xs font-bold">Custom words / phrases (optional)</label>
             <input id="studio-highlight-words" value={draft.highlightWords}
               onChange={(e) => update("highlightWords", e.target.value)}
-              placeholder="Khadi; ₹32,505 crore; artisans; heritage"
-              className="mt-2 w-full rounded-2xl border border-[var(--border)] bg-[var(--bg)] p-3 text-base" />
-            <p className="mt-1 text-xs text-[var(--dim)]">Separate entries with commas, semicolons or new lines. Commas inside numbers such as 32,505 are preserved. Only matching entries appear in Deep Mint.</p>
+              placeholder="Type custom words or phrases"
+              className="mt-1 w-full rounded-2xl border border-[var(--border)] bg-[var(--bg)] p-3 text-base" />
           </div>
           <div className="grid grid-cols-2 gap-3">
             <label className="text-sm font-black">Highlight colour
