@@ -159,6 +159,7 @@ export function KnitTakkarsStudio() {
       ctx.beginPath();
       ctx.rect(0, 930, 1080, 420);
       ctx.clip();
+      ctx.textBaseline = "top";
       ctx.font = "700 45px Roboto, Arial";
       drawHighlightedText(ctx, draft.body.replace(/\\n/g, " "), pad, 970, 976, 54, 4);
       ctx.fillStyle = "#079B72";
@@ -171,8 +172,11 @@ export function KnitTakkarsStudio() {
       if (!blob) throw new Error("PNG export failed.");
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
-      a.href = url; a.download = "knit-takkars-post.png"; a.click();
-      URL.revokeObjectURL(url);
+      a.href = url; a.download = "knit-takkars-post.png";
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      window.setTimeout(() => URL.revokeObjectURL(url), 1500);
       setNotice("PNG exported at 1080 × 1350. Ready for Instagram!");
     } catch (err) {
       setNotice(err instanceof Error ? err.message : "Export failed. Please try again.");
