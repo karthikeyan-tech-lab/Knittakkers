@@ -6,6 +6,7 @@ const DEFAULT = {
   body: "Write a sweet, meaningful story from the world of knitting. Keep it clear, useful and easy to read.",
   source: "Source: Add your source",
   highlightWords: "",
+  fontSize: 45,
   highlightColor: "#079B72",
   normalColor: "#10233C",
 };
@@ -183,7 +184,7 @@ export function KnitTakkarsStudio() {
       ctx.beginPath();
       ctx.rect(0, 0, 1080, 180);
       ctx.clip();
-      ctx.font = "700 45px Roboto, Arial";
+      ctx.font = `700 ${draft.fontSize}px Roboto, Arial`;
       const headlineLines = draft.headline.trim().split(/\s+/).length > 5 ? 2 : 1;
       const headlineLineHeight = 54;
       const headlineStartY = 90 - ((headlineLines - 1) * headlineLineHeight) / 2;
@@ -224,7 +225,7 @@ export function KnitTakkarsStudio() {
       // Fit the complete story into the content area instead of cutting off the final line.
       const bodyTop = 965;
       const bodyBottom = 1285;
-      let bodyFontSize = 45;
+      let bodyFontSize = draft.fontSize;
       let bodyLineHeight = 54;
       let bodyLines = 1;
       while (bodyFontSize >= 28) {
@@ -319,6 +320,13 @@ export function KnitTakkarsStudio() {
               placeholder="Type custom words or phrases"
               className="mt-1 w-full rounded-2xl border border-[var(--border)] bg-[var(--bg)] p-3 text-base" />
           </div>
+          <div>
+            <label htmlFor="studio-font-size" className="text-sm font-black">Text size · {draft.fontSize}px</label>
+            <input id="studio-font-size" type="range" min={36} max={60} step={1} value={draft.fontSize}
+              onChange={(e) => update("fontSize", Number(e.target.value).toString())}
+              className="mt-2 w-full accent-[#079B72]" />
+            <p className="mt-1 text-xs text-[var(--dim)]">Increase or decrease headline and story text together.</p>
+          </div>
           <div className="grid grid-cols-2 gap-3">
             <label className="text-sm font-black">Highlight colour
               <input aria-label="Highlight text colour" type="color" value={draft.highlightColor}
@@ -354,13 +362,13 @@ export function KnitTakkarsStudio() {
           <p className="mb-2 text-sm font-black text-[var(--dim)]">LIVE POST PREVIEW</p>
           <div className="mx-auto grid aspect-[4/5] w-full max-w-[440px] grid-rows-[180fr_750fr_420fr] overflow-hidden rounded-xl border border-[var(--border)] bg-[#E8FFEF] text-[#10233C] shadow-sm">
             <div className="flex items-center justify-center overflow-hidden px-[4.8%] text-center">
-              <h3 className="line-clamp-2 w-full text-center text-[18px] font-bold leading-tight text-[#10233C]">{highlightedParts(draft.headline || "Your headline", draft.highlightWords).map((part, i) => <span key={i} style={{ color: part.highlight ? draft.highlightColor : draft.normalColor }}>{part.text}</span>)}</h3>
+              <h3 className="line-clamp-2 w-full text-center font-bold leading-tight text-[#10233C]">{highlightedParts(draft.headline || "Your headline", draft.highlightWords).map((part, i) => <span key={i} style={{ fontSize: `${draft.fontSize * 0.4}px`, color: part.highlight ? draft.highlightColor : draft.normalColor }}>{part.text}</span>)}</h3>
             </div>
             <div className="flex items-center justify-center overflow-hidden rounded-[14px] bg-[#CDEEDB]">
               {draft.image ? <img src={draft.image} alt="Selected post visual" className="h-full w-full object-cover" /> : <span className="font-bold text-[#079B72]">Your textile image goes here</span>}
             </div>
             <div className="flex min-h-0 flex-col overflow-hidden px-[4.8%] pt-[3%] pb-[3%]">
-              <p className="whitespace-normal break-words text-[18px] font-bold leading-[1.15] text-[#10233C]">{highlightedParts(draft.body.replace(/\n/g, " "), draft.highlightWords).map((part, i) => <span key={i} style={{ color: part.highlight ? draft.highlightColor : draft.normalColor }}>{part.text}</span>)}</p>
+              <p className="whitespace-normal break-words font-bold leading-[1.15] text-[#10233C]" style={{ fontSize: `${draft.fontSize * 0.4}px` }}>{highlightedParts(draft.body.replace(/\n/g, " "), draft.highlightWords).map((part, i) => <span key={i} style={{ color: part.highlight ? draft.highlightColor : draft.normalColor }}>{part.text}</span>)}</p>
               <p className="mt-auto line-clamp-1 text-[10px] font-normal text-[#079B72]">{draft.source}</p>
             </div>
           </div>
